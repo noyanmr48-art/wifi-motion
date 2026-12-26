@@ -28,6 +28,7 @@ public class MainActivity extends Activity {
     private ToneGenerator tone;
     private TextView status, value;
     private GraphView graph;
+    private SceneView scene;
     private int tick = -1;   // -1 means not calibrating
     private boolean calibrated, wasMoving;
 
@@ -45,16 +46,23 @@ public class MainActivity extends Activity {
         status = text(26);
         value = text(18);
         graph = new GraphView(this);
+        scene = new SceneView(this);
+        TextView note = text(13);
+        note.setTextColor(Color.GRAY);
+        note.setText("কঙ্কালটি শুধু নড়াচড়ার প্রতীক, আসল অবস্থান বা ভঙ্গি নয়");
         Button button = new Button(this);
         button.setText("ফাঁকা ঘর মাপুন");
         button.setOnClickListener(v -> {
             samples.clear();
             tick = 0;
             calibrated = false;
+            scene.setAlert(false);
         });
 
         root.addView(status);
         root.addView(value);
+        root.addView(scene, new LinearLayout.LayoutParams(-1, 0, 3));
+        root.addView(note);
         root.addView(graph, new LinearLayout.LayoutParams(-1, 0, 1));
         root.addView(button);
         setContentView(root);
@@ -83,6 +91,7 @@ public class MainActivity extends Activity {
         if (!wifi.isWifiEnabled() || rssi <= -127) {
             show("WiFi সংযোগ নেই", Color.GRAY);
             value.setText("");
+            scene.setAlert(false);
             return;
         }
         value.setText("সিগন্যাল: " + rssi + " dBm");
@@ -108,6 +117,7 @@ public class MainActivity extends Activity {
             show(moving ? "নড়াচড়া ধরা পড়েছে!" : "শান্ত", moving ? Color.RED : Color.GREEN);
             if (moving && !wasMoving) beep();
             wasMoving = moving;
+            scene.setAlert(moving);
         }
     }
 
